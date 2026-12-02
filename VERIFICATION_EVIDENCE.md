@@ -1,6 +1,6 @@
 # NoticeClock verification evidence
 
-**Status** Local implementation and unsigned Studio preflight verified. Signed execution and public GitHub publication await separate approvals.
+**Status** Local implementation and unsigned Studio preflight verified. The owner approved one deployment and seven writes on Hosted Studionet under fixed fee limits. Signed execution is blocked by the available signer’s fee verification path. Public GitHub publication requires separate approval.
 
 **Source SHA-256** `9c560e2fb2bd46ac22cb6ee604ef3790a63107bd671f81193b151ac09c7db3e6`
 
@@ -35,7 +35,9 @@
 | Partial resolution | 0.000094821000002588 |
 | Complete resolution | 0.000094825800002588 |
 
-The write estimates include constructor harness overhead. Studio also returned a default deposit of `0.000078852000002588` GEN. Re-quote exact writes against the deployed state before submitting. The proposed safety limits are `0.00011` GEN per transaction and `0.00088` GEN across an eight-transaction demonstration. The standard Studio form re-estimates at submission and has no exposed fee cap. Broadcast under these limits requires a signing path with a checkable final fee. [Studio fee and submission implementation](https://github.com/genlayerlabs/genlayer-studio/blob/v0.123.3/frontend/src/hooks/useContractQueries.ts#L416)
+The write estimates include constructor harness overhead. Studio also returned a default deposit of `0.000078852000002588` GEN. The owner-approved limits are `0.00011` GEN per transaction and `0.00088` GEN total across eight transactions. Studio v0.123.3 obtains a fresh estimate inside the Deploy and Write actions and immediately hands that estimate to the signing and submission path. The form offers no fee review or cap for these browser-local accounts. The CLI accepts explicit fees, but a signer for these two accounts was available only in Studio. [Studio deployment flow](https://github.com/genlayerlabs/genlayer-studio/blob/v0.123.3/frontend/src/hooks/useContractQueries.ts#L416) · [Studio write flow](https://github.com/genlayerlabs/genlayer-studio/blob/v0.123.3/frontend/src/hooks/useContractQueries.ts#L566) · [Account storage](https://github.com/genlayerlabs/genlayer-studio/blob/v0.123.3/frontend/src/stores/accounts.ts#L46)
+
+**Deployment gate, December 2, 2026.** Stopped before signing. Zero transactions were broadcast and zero Studio GEN was spent. Brave still shows the staged `notice_clock.py` in Normal (Full Consensus) mode, the original owner account ending in `45e6`, and an empty NoticeClock transaction list. A signing path for both approved accounts must expose the exact fee in each signed transaction before broadcast so both limits can be enforced. The earlier estimates remain unsigned evidence.
 
 ## Review before deployment
 
@@ -46,9 +48,9 @@ The write estimates include constructor harness overhead. Studio also returned a
 | Sender authentication, atomic state integrity, and failure handling | PASS in controlled tests |
 | Timestamp trust boundaries and known limitations documented | PASS |
 | Reproducible tests, runner pin, unsigned constructor, and representative scenarios | PASS |
-| NoticeClock deployment, finalized positive and negative verdicts, insufficient verdict, and finalized readback | PARTIAL, unsigned proof available |
+| NoticeClock deployment, finalized positive and negative verdicts, insufficient verdict, and finalized readback | PARTIAL, unsigned proof available. Signed execution blocked at the fee gate. |
 | Published source consistency, anonymous reviewer access, and final submission accuracy | PARTIAL, local guides and draft available |
 
-## Finalized evidence to record after approval
+## Finalized evidence to record when the signing path is available
 
 Record chain ID, deployed address, each transaction's explorer link, lifecycle status, GenVM result, business verdict, recorded runtime timestamp, validator votes where available, observed fees, and finalized views. Independently calculate the live interval from the first opening and last resolution using the formula in the [reviewer guide](REVIEWER_GUIDE.md). Builder eligibility for a Studio deployment alone and trusted production timestamp provenance remain unconfirmed.

@@ -1,6 +1,6 @@
 # Builder submission draft
 
-**Status** HOLD pending finalized NoticeClock execution and public publication approval.
+**Status** HOLD. Signed Studio execution is blocked at the fee verification gate. Public GitHub publication requires separate approval.
 
 **Category** Builder → Intelligent Contracts
 

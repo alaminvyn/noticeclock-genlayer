@@ -10,6 +10,8 @@ Use two different Studio accounts. Assign the supplier as `obligated_party` and 
 
 This runs the exact constructor and separate write rehearsals with synthetic state. The write rehearsals use an unsigned constructor harness built in memory. Use the pinned [contract source](contracts/notice_clock.py) for deployment.
 
+For the owner-approved demo, use a signer that lets you verify the fee committed by each signed transaction before broadcast. The limits are `0.00011` Studio GEN per transaction and `0.00088` total. The current Studio browser flow re-estimates fees during submission. See the [verification evidence](VERIFICATION_EVIDENCE.md) for the deployment gate.
+
 ## Replay the expected workflow
 
 Enter each method and argument exactly as listed in the `writes` array of [fixtures/demo.json](fixtures/demo.json). Wait for each receipt to reach `FINALIZED` and verify successful GenVM execution and the actual return verdict. Read `get_clock` and the affected blocker against finalized state after every action.
