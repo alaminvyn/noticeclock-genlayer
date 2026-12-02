@@ -1,6 +1,6 @@
 # NoticeClock verification evidence
 
-**Status** The corrected deployment finalized successfully. The first demonstration write and its one approved retry failed to reach Studionet because of a repeated browser transport error. Actual verdicts and runtime overlap remain unverified. Public GitHub publication requires separate approval.
+**Status** The corrected deployment and all seven demonstration writes finalized successfully on Hosted Studionet `61999`. Public GitHub publication requires separate approval.
 
 **Source SHA-256** `9c560e2fb2bd46ac22cb6ee604ef3790a63107bd671f81193b151ac09c7db3e6`
 
@@ -11,14 +11,14 @@
 | Scenario | Controlled local tests | Unsigned Hosted Studio | Finalized NoticeClock |
 |---|---|---|---|
 | Constructor and frozen roles and rules | Pass | Exact Studio parser and SDK produced two typed addresses. Constructor simulation passed. | Corrected deployment and finalized readback passed |
-| Eligible claim and complete response | Pass | Both rehearsals returned the expected `APPROVE` | Unverified |
-| False excuse, insufficient evidence, partial response | Pass | Rehearsals returned `REJECT`, `INSUFFICIENT`, and `REJECT` | Unverified |
-| Concurrent blockers and one connected pause | Pass | Partial-resolution rehearsal starts with two active blockers | Unverified |
-| Cap exhaustion, equal seconds, exact expiry, backward time, overflow | Pass | Covered locally | Unverified |
-| Role separation, duplicate and stale requests, immutable agreement | Pass | Covered locally | Unverified |
-| Wrong model format, provider failure, disagreement, unchanged protected state | Pass | Earlier text-format rehearsal failed closed on `REJEC`. Final rehearsals verified the single-field JSON transport. | Unverified |
+| Eligible claim and complete response | Pass | Both rehearsals returned the expected `APPROVE` | Pass, two openings and two resolutions |
+| False excuse, insufficient evidence, partial response | Pass | Rehearsals returned `REJECT`, `INSUFFICIENT`, and `REJECT` | Pass, all three preserve protected state |
+| Concurrent blockers and one connected pause | Pass | Partial-resolution rehearsal starts with two active blockers | Pass, 471 seconds credited for the union |
+| Cap exhaustion, equal seconds, exact expiry, backward time, overflow | Pass | Covered locally | Exact boundaries covered locally |
+| Role separation, duplicate and stale requests, immutable agreement | Pass | Covered locally | Both approved roles used. Unauthorized and stale submissions covered locally. |
+| Wrong model format, provider failure, disagreement, unchanged protected state | Pass | Earlier text-format rehearsal failed closed on `REJEC`. Final rehearsals verified the single-field JSON transport. | Negative verdicts preserved state. The second opening finalized despite one disagreement. Failure cases remain covered locally. |
 
-**Local overlap calculation.** Controlled fixture timestamps are seconds after the initial context. Blocker A spans `[10, 21)` and blocker B spans `[15, 31)`. Their union is `[10, 31)`, or **21 seconds**. The test checked that final `settled_extension` and `credited_extension` were both 21, `effective_deadline` advanced by 21 seconds, and active count went to zero. The finalized Studio overlap remains pending.
+**Local overlap calculation.** Controlled fixture timestamps are seconds after the initial context. Blocker A spans `[10, 21)` and blocker B spans `[15, 31)`. Their union is `[10, 31)`, or **21 seconds**. The test checked that final `settled_extension` and `credited_extension` were both 21, `effective_deadline` advanced by 21 seconds, and active count went to zero.
 
 **Local validation.** 22 direct cases passed. SDK validation found six constructor arguments, three views, and two writes. The only lint finding was documented E014 on the `@gl.storage.allow` dataclass.
 
@@ -72,19 +72,37 @@ Studio v0.123.3 accepts a typed address as `addr#` followed by the 40 hexadecima
 
 ### Gross deposits, refunds, and net fees
 
-The corrected run's monitored thresholds are `0.11` Studio GEN per transaction and `0.88` Studio GEN total. The corrected deployment estimate and actual deposit were identical. The unsigned first-write estimate was `0.000094693800002588` Studio GEN.
+The corrected run's monitored thresholds were `0.11` Studio GEN per transaction and `0.88` Studio GEN total. All eight observed deposits matched their unsigned quotes. The largest was `0.000094746300002588` Studio GEN.
 
 | Scope | Gross deposits | Refunds | Net fees |
 |---|---:|---:|---:|
 | Previous failed deployment | 0.100000000000010352 | 0.099921372000009529 | 0.000078628000000823 |
-| Corrected run, one deployment | 0.000094746300002588 | 0.000016015050001765 | 0.000078731250000823 |
-| Both attempts | 0.100094746300012940 | 0.099937387050011294 | 0.000157359250001646 |
+| Corrected run, one deployment and seven writes | 0.000757604700020704 | 0.000128171450014120 | 0.000629433250006584 |
+| Cumulative | 0.100757604700031056 | 0.100049543450023649 | 0.000708061250007407 |
 
-### First demonstration write
+### Brave transport recovery
 
-Brave reported `net::ERR_QUIC_PROTOCOL_ERROR.QUIC_TOO_MANY_RTOS` on `studio.genlayer.com/api` and `TypeError: Failed to fetch` during submission. A read-only run of the same SDK reached the signing boundary with nonce `14` and the quoted amount, then deliberately stopped. Before the separately approved retry, a Brave `get_clock` read succeeded, JSON-RPC confirmed chain `61999`, the owner’s latest and pending nonce were both `14`, and account history showed no duplicate. The refreshed quote stayed at `0.000094693800002588` Studio GEN.
+The initial write and its first retry failed before reaching Studio with `net::ERR_QUIC_PROTOCOL_ERROR.QUIC_TOO_MANY_RTOS` and `TypeError: Failed to fetch`. Both left the owner's latest and pending nonce at `14`. After the owner disabled QUIC and restarted Brave, a browser `get_clock` read, RPC chain check, nonce checks, and transaction history confirmed the deployment still had revision `0` and there was no duplicate. The next authorized attempt succeeded. Final latest and pending nonces were `18` for the owner and `3` for the counterparty, consistent with exactly one deployment and seven writes. The original owner account ending in `45e6` was restored.
 
-The single retry reproduced the same QUIC and fetch errors. The latest and pending nonce remained `14` and neither account history showed a new write. Finalized readback still showed `RUNNING`, revision `0`, and zero active blockers. All further submissions stopped. The original owner account ending in `45e6` remains selected. Deposits, refunds, and net fees in the table above are unchanged by the two connection failures.
+## Finalized demonstration writes
+
+All seven receipts reached `FINALIZED` and `FINISHED_WITH_RETURN` in Normal (Full Consensus) mode. Each verdict's `evaluated_at` matched its recorded transaction timestamp, and none used a simulator timestamp override. All received three agree votes. The second opening also received one disagree and one idle, while the other six each recorded two idle.
+
+| Scenario and receipt | Runtime timestamp (Unix seconds) | Verdict | Finalized revision / active blockers / clock | Actual deposit (Studio GEN) |
+|---|---:|---|---|---:|
+| [1. Open `staging`](https://explorer-studio.genlayer.com/tx/0x62ec991967d1cdb4353830a146abb868aa38eff7f3e1fbafe3498a9d5e2235aa) | 1796221378 | `APPROVE` | 1 / 1 / `PAUSED` | 0.000094693800002588 |
+| [2. Staffing excuse](https://explorer-studio.genlayer.com/tx/0xf9927590fc594d4cf8065278128ae0471c7991db97f295e8a2dbc90d4a804832) | 1796221456 | `REJECT` | 1 / 1 / `PAUSED` | 0.000094684800002588 |
+| [3. Ambiguous notice](https://explorer-studio.genlayer.com/tx/0x8987524469cd58fa08b07c343245619dcdfd554c7d6b7a792050346812c4b0ad) | 1796221557 | `INSUFFICIENT` | 1 / 1 / `PAUSED` | 0.000094713600002588 |
+| [4. Open `spec`](https://explorer-studio.genlayer.com/tx/0xabfeb5c49e20f014803df42200298fa9260ae8bb1e53e57618258dd3fd72c115) | 1796221630 | `APPROVE` | 2 / 2 / `PAUSED` | 0.000094693800002588 |
+| [5. Partial `staging` response](https://explorer-studio.genlayer.com/tx/0x3fc7a2c9df4ce5970f12ea9c3eafba78e3ff587c178dda40e026fb01f0adfefa) | 1796221706 | `REJECT` | 2 / 2 / `PAUSED` | 0.000094684800002588 |
+| [6. Resolve `staging`](https://explorer-studio.genlayer.com/tx/0xdee1e50a970148769a425bb7e67618e5a416772ce410f294b812fd26cb7c9c32) | 1796221779 | `APPROVE` | 3 / 1 / `PAUSED` | 0.000094693800002588 |
+| [7. Resolve `spec`](https://explorer-studio.genlayer.com/tx/0x26a54f911f0de7a835e665439ad8b3ce8fcd7f48698fd4b7e064f806b19bd87e) | 1796221849 | `APPROVE` | 4 / 0 / `RUNNING` | 0.000094693800002588 |
+
+Steps 2, 3, and 5 preserved both blocker records, the active count, revision, pause start, last transition, and settled extension. Views continued to account for elapsed time against the unchanged pause start.
+
+### Live overlap calculation
+
+The `staging` interval `[1796221378, 1796221779)` lasted 401 seconds. The `spec` interval `[1796221630, 1796221849)` lasted 219 seconds. Their intersection lasted `1796221779 − 1796221630 = 149` seconds. The union was **401 + 219 − 149 = 471 seconds**. The final read at `1796221898` returned both blockers `RESOLVED`, `credited_extension = settled_extension = 471`, and `effective_deadline = 1796223560 + 471 = 1796224031`. The clock was `RUNNING` with zero active blockers and 1,329 seconds of remaining extension capacity at that read.
 
 ## Quality review
 
@@ -96,9 +114,8 @@ The single retry reproduced the same QUIC and fetch errors. The latest and pendi
 | Timestamp trust boundaries and known limitations documented | PASS |
 | Reproducible tests, runner pin, unsigned constructor, and representative scenarios | PASS |
 | NoticeClock deployment and finalized state readback | PASS for the corrected instance |
-| Finalized positive and negative verdicts, insufficient verdict, and live overlap | PARTIAL, unsigned and controlled local evidence available |
-| Published source consistency, anonymous reviewer access, and final submission accuracy | PARTIAL, local guides and draft available |
+| Finalized positive and negative verdicts, insufficient verdict, and live overlap | PASS on Hosted Studionet |
+| Published source consistency and anonymous reviewer access | PARTIAL, deployed source verified against local source. Public GitHub publication pending. |
+| Submission accuracy | PASS for the local draft. Studio-only eligibility remains unconfirmed. |
 
-## Evidence required for a successful demonstration
-
-Record chain ID, deployed address, each transaction's explorer link, lifecycle status, GenVM result, business verdict, recorded runtime timestamp, validator votes where available, observed fees, and finalized views. Independently calculate the live interval from the first opening and last resolution using the formula in the [reviewer guide](REVIEWER_GUIDE.md). Builder eligibility for a Studio deployment alone and trusted production timestamp provenance remain unconfirmed.
+Hosted Studionet uses simulated consensus and temporary state. Builder eligibility for a Studio deployment alone and trusted production timestamp provenance remain unconfirmed. See the [reviewer guide](REVIEWER_GUIDE.md) to reproduce the readback.
