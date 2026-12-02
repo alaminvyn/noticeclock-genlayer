@@ -1,6 +1,6 @@
 # NoticeClock verification evidence
 
-**Status** Local implementation and unsigned Studio preflight verified. One approved deployment attempt finalized with an execution error. Its actual deposit exceeded both monitored thresholds, so the seven demonstration writes were halted before submission. Public GitHub publication requires separate approval.
+**Status** The corrected deployment finalized successfully. The browser lost its connection before the first demonstration write reached Studionet. Actual verdicts and runtime overlap remain unverified. Public GitHub publication requires separate approval.
 
 **Source SHA-256** `9c560e2fb2bd46ac22cb6ee604ef3790a63107bd671f81193b151ac09c7db3e6`
 
@@ -10,7 +10,7 @@
 
 | Scenario | Controlled local tests | Unsigned Hosted Studio | Finalized NoticeClock |
 |---|---|---|---|
-| Constructor and frozen roles and rules | Pass | Exact-source schema and typed constructor passed | Failed during browser submission |
+| Constructor and frozen roles and rules | Pass | Exact Studio parser and SDK produced two typed addresses. Constructor simulation passed. | Corrected deployment and finalized readback passed |
 | Eligible claim and complete response | Pass | Both rehearsals returned the expected `APPROVE` | Unverified |
 | False excuse, insufficient evidence, partial response | Pass | Rehearsals returned `REJECT`, `INSUFFICIENT`, and `REJECT` | Unverified |
 | Concurrent blockers and one connected pause | Pass | Partial-resolution rehearsal starts with two active blockers | Unverified |
@@ -37,7 +37,7 @@
 
 The write estimates include constructor harness overhead. The deployment estimate was refreshed immediately before the attempt with the same source, roles, policy, dependencies, and `1796223001` base deadline. It encoded the roles as addresses. The revised authorization accepted Studio’s automatic fee re-estimation and specified monitored thresholds of `0.01` Studio GEN per transaction and `0.08` Studio GEN total.
 
-## Finalized deployment attempt
+## Previous failed deployment attempt
 
 | Field | Observed value |
 |---|---|
@@ -54,7 +54,35 @@ The write estimates include constructor harness overhead. The deployment estimat
 
 The decoded submission contained integer values in the two role arguments. GenVM reported `AttributeError: 'int' object has no attribute 'as_bytes'` when the constructor tried to store an `Address`. The unsigned check used SDK-encoded addresses and missed the browser’s encoding. Studio’s published deployment flow catches a failed constructor fee simulation and falls back to a generic SDK fee estimate, consistent with the higher deposit. [Studio calldata parser](https://github.com/genlayerlabs/genlayer-studio/blob/v0.123.3/frontend/src/calldata/parser.ts#L52) · [Studio deploy fee fallback](https://github.com/genlayerlabs/genlayer-studio/blob/v0.123.3/frontend/src/hooks/useContractQueries.ts#L342)
 
-Account history confirmed exactly one new transaction across the two approved accounts. The original owner account ending in `45e6` remains selected in Brave. The seven writes, their actual verdicts, clock resumption, and runtime overlap accounting remain unverified. Any fresh deployment requires separate approval and an unsigned check of the browser-equivalent typed calldata and current fee behavior.
+Account history confirmed exactly one new transaction across the two approved accounts during this attempt. Its deposit and refund are tracked separately below.
+
+## Corrected deployment and finalized state
+
+Studio v0.123.3 accepts a typed address as `addr#` followed by the 40 hexadecimal characters after `0x`. The unsigned check ran Studio's published constructor field decoder and calldata parser with its exact `genlayer-js` 2.1.0 revision `12e4fa4784b11cb05d8cff2ca73f224e0b916b7a`. Both role values decoded as `CalldataAddress` with the correct addresses. An independent GenLayer Python decode returned the same address types and values. Hosted Studio accepted the resulting unsigned constructor simulation. The fresh transaction's submitted constructor calldata matched the verified bytes exactly, and the submitted and deployed source SHA-256 matched the tested digest. [Studio constructor form decoder](https://github.com/genlayerlabs/genlayer-studio/blob/v0.123.3/frontend/src/components/Simulator/ContractParams.ts) · [Studio calldata parser](https://github.com/genlayerlabs/genlayer-studio/blob/v0.123.3/frontend/src/calldata/parser.ts#L58)
+
+| Field | Observed value |
+|---|---|
+| Network and mode | Hosted Studionet `61999`, Normal (Full Consensus) |
+| Transaction | [`0xbf60961ed98fd1ad219d76cce0e955f2c3a1541d4fe3588a3a3cebbf2e257f90`](https://explorer-studio.genlayer.com/tx/0xbf60961ed98fd1ad219d76cce0e955f2c3a1541d4fe3588a3a3cebbf2e257f90) |
+| Contract | [`0x03DE73621F0eA60C88Ec25f7Eadf02926aB38747`](https://explorer-studio.genlayer.com/address/0x03DE73621F0eA60C88Ec25f7Eadf02926aB38747) |
+| Recorded runtime timestamp | `1796220032`, December 2, 2026 at 20:00:32 Dhaka time. No simulator datetime override. |
+| Lifecycle and execution | `FINALIZED`, `FINISHED_WITH_RETURN`. Three agree votes and two idle. |
+| Finalized readback | Both approved roles, frozen policy and dependencies, revision `0`, status `RUNNING`, two unused blockers, zero active blockers and credited extension. |
+| Deadline and cap | Base and effective deadline `1796223560`, December 2, 2026 at 20:59:20 Dhaka time. Extension cap `1800` seconds. |
+
+### Gross deposits, refunds, and net fees
+
+The corrected run's monitored thresholds are `0.11` Studio GEN per transaction and `0.88` Studio GEN total. The corrected deployment estimate and actual deposit were identical. The unsigned first-write estimate was `0.000094693800002588` Studio GEN.
+
+| Scope | Gross deposits | Refunds | Net fees |
+|---|---:|---:|---:|
+| Previous failed deployment | 0.100000000000010352 | 0.099921372000009529 | 0.000078628000000823 |
+| Corrected run, one deployment | 0.000094746300002588 | 0.000016015050001765 | 0.000078731250000823 |
+| Both attempts | 0.100094746300012940 | 0.099937387050011294 | 0.000157359250001646 |
+
+### First demonstration write
+
+Brave reported `ERR_QUIC_PROTOCOL_ERROR.QUIC_TOO_MANY_RTOS` and `Failed to fetch` during submission. The owner's latest and pending nonce were both `14`, immediately after deployment nonce `13`. Account history showed no new write. A read-only run of the same SDK reached the signing boundary with nonce `14` and the quoted amount, then deliberately stopped. The original owner account ending in `45e6` remains selected. The remaining plan starts at the first blocker claim, subject to explicit permission to repeat the browser submission attempt and a fresh read of the clock and budget.
 
 ## Quality review
 
@@ -65,7 +93,7 @@ Account history confirmed exactly one new transaction across the two approved ac
 | Sender authentication, atomic state integrity, and failure handling | PASS in controlled tests |
 | Timestamp trust boundaries and known limitations documented | PASS |
 | Reproducible tests, runner pin, unsigned constructor, and representative scenarios | PASS |
-| NoticeClock deployment and finalized state readback | FAIL, the attempt finalized with an execution error |
+| NoticeClock deployment and finalized state readback | PASS for the corrected instance |
 | Finalized positive and negative verdicts, insufficient verdict, and live overlap | PARTIAL, unsigned and controlled local evidence available |
 | Published source consistency, anonymous reviewer access, and final submission accuracy | PARTIAL, local guides and draft available |
 

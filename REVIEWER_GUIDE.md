@@ -10,7 +10,7 @@ Use two different Studio accounts. Assign the supplier as `obligated_party` and 
 
 This runs the exact constructor and separate write rehearsals with synthetic state. The write rehearsals use an unsigned constructor harness built in memory. Use the pinned [contract source](contracts/notice_clock.py) for deployment.
 
-Before a future approved attempt, verify the unsigned browser-equivalent calldata uses GenLayer address values for both roles. Studio’s calldata parser uses `addr#` followed by hexadecimal digits for a typed address literal. The bare `0x` entries in the first attempt were encoded as integers. A failed Studio constructor simulation can fall back to a larger generic fee estimate. See the [verification evidence](VERIFICATION_EVIDENCE.md) for the finalized failure, fee reconciliation, and monitored stop.
+Use `addr#` followed by the 40 hexadecimal characters after `0x` for both Studio role fields. The corrected deployment verified the browser-equivalent address types and exact constructor bytes before submission. The standard Studio form automatically re-estimates fees. See the [verification evidence](VERIFICATION_EVIDENCE.md) for both attempts and the fee reconciliation.
 
 ## Replay the expected workflow
 
@@ -42,4 +42,4 @@ shasum -a 256 contracts/notice_clock.py
 
 `view` uses `gen_call` with `status: finalized`. `as_of` is the time of the fresh view. `opened_at` and `resolved_at` are integer UTC Unix seconds from their original write executions. Independently compute `min(extension_cap, spec.resolved_at - staging.opened_at)` for this connected interval. Compare it with `settled_extension` and verify `effective_deadline = base_deadline + settled_extension`. Confirm the code digests match. [Hosted Studio Explorer](https://explorer-studio.genlayer.com/)
 
-An address and NoticeClock receipt links will be added after authorized execution. Current evidence is recorded in [VERIFICATION_EVIDENCE.md](VERIFICATION_EVIDENCE.md).
+The corrected deployment is available at [`0x03DE73621F0eA60C88Ec25f7Eadf02926aB38747`](https://explorer-studio.genlayer.com/address/0x03DE73621F0eA60C88Ec25f7Eadf02926aB38747). The deployment receipt and current write status are recorded in [VERIFICATION_EVIDENCE.md](VERIFICATION_EVIDENCE.md).
