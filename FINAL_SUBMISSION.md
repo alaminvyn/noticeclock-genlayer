@@ -1,6 +1,6 @@
 # Builder submission draft
 
-**Status** HOLD. Signed Studio execution is blocked at the fee verification gate. Public GitHub publication requires separate approval.
+**Status** HOLD. The Studio deployment attempt finalized with a constructor error, and the deposit exceeded the monitored thresholds. Public GitHub publication requires separate approval.
 
 **Category** Builder → Intelligent Contracts
 
@@ -8,11 +8,11 @@
 
 **Title** NoticeClock for Consensus Driven Obligation Clocks
 
-**Description** (733 characters)
+**Description** (801 characters)
 
-> NoticeClock is a standalone GenLayer Intelligent Contract for bilateral service obligations. The obligated party submits evidence of a blocked dependency and the counterparty submits evidence of resolution. Validators independently classify the same frozen policy and evidence. An agreed approval can change blocker state. The contract credits overlapping pauses once, caps total extensions, and derives expiry from transaction time. Reproducible tests cover overlap, expiry, authorization, and failure handling. Hosted Studionet uses simulated consensus and temporary state. Trusted production timestamp provenance and Builder eligibility for a Studio deployment alone remain unconfirmed. Finalized NoticeClock execution is pending.
+> NoticeClock is a standalone GenLayer Intelligent Contract for bilateral service obligations. The obligated party submits evidence of a blocked dependency and the counterparty submits evidence of resolution. Validators independently classify the same frozen policy and evidence. An agreed approval can change blocker state. The contract credits overlapping pauses once, caps total extensions, and derives expiry from transaction time. Reproducible tests cover overlap, expiry, authorization, and failure handling. Hosted Studionet uses simulated consensus and temporary state. Trusted production timestamp provenance and Builder eligibility for a Studio deployment alone remain unconfirmed. The Studio deployment attempt finalized with a constructor error. Finalized blocker outcomes remain unverified.
 
-After the demonstration, replace the last sentence with observed finalized outcomes and state any unverified scenarios. Recount the description, which must stay within 1,000 characters.
+After a successful demonstration, update the closing sentences with observed finalized outcomes and state any unverified scenarios. Recount the description, which must stay within 1,000 characters.
 
 ## Evidence URLs to supply
 

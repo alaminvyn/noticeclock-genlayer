@@ -10,7 +10,7 @@ Use two different Studio accounts. Assign the supplier as `obligated_party` and 
 
 This runs the exact constructor and separate write rehearsals with synthetic state. The write rehearsals use an unsigned constructor harness built in memory. Use the pinned [contract source](contracts/notice_clock.py) for deployment.
 
-For the owner-approved demo, use a signer that lets you verify the fee committed by each signed transaction before broadcast. The limits are `0.00011` Studio GEN per transaction and `0.00088` total. The current Studio browser flow re-estimates fees during submission. See the [verification evidence](VERIFICATION_EVIDENCE.md) for the deployment gate.
+Before a future approved attempt, verify the unsigned browser-equivalent calldata uses GenLayer address values for both roles. Studio’s calldata parser uses `addr#` followed by hexadecimal digits for a typed address literal. The bare `0x` entries in the first attempt were encoded as integers. A failed Studio constructor simulation can fall back to a larger generic fee estimate. See the [verification evidence](VERIFICATION_EVIDENCE.md) for the finalized failure, fee reconciliation, and monitored stop.
 
 ## Replay the expected workflow
 
