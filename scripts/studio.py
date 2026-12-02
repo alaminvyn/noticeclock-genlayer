@@ -190,14 +190,23 @@ def main():
         result = calldata.decode(bytes.fromhex(result.removeprefix("0x")))
     elif options.command == "receipt":
         tx = rpc("gen_getStudioTransactionByHash", options.tx_hash, True)
-        result = {key: tx.get(key) for key in (
-            "hash", "status", "to_address", "from_address", "created_timestamp",
-            "execution_mode",
-        )}
         consensus = tx.get("consensus_data") or {}
-        result["votes"] = consensus.get("votes")
-        result["leader_executions"] = [execution_summary(item) for item in consensus.get("leader_receipt", [])]
-        result["fees"] = tx.get("fees")
+        result = {
+            "hash": tx.get("tx_id"),
+            "status": tx.get("status"),
+            "execution_result": tx.get("txExecutionResultName"),
+            "to_address": tx.get("recipient"),
+            "from_address": tx.get("sender"),
+            "created_timestamp": tx.get("created_timestamp"),
+            "execution_mode": tx.get("execution_mode"),
+            "votes": consensus.get("votes"),
+            "leader_executions": [
+                execution_summary(item)
+                for item in consensus.get("leader_receipt", [])
+                if item.get("mode") == "leader"
+            ],
+            "fees": tx.get("fees"),
+        }
     elif options.command == "code-hash":
         deployed = rpc("gen_getContractCode", options.contract)
         code = bytes.fromhex(deployed[2:]) if deployed.startswith("0x") else base64.b64decode(deployed, validate=True)

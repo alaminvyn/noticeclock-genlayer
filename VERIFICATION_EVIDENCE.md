@@ -1,6 +1,6 @@
 # NoticeClock verification evidence
 
-**Status** The corrected deployment and all seven demonstration writes finalized successfully on Hosted Studionet `61999`. Public GitHub publication requires separate approval.
+**Status** The corrected deployment and all seven demonstration writes finalized successfully on Hosted Studionet `61999`. [Public NoticeClock repository](https://github.com/alaminvyn/noticeclock-genlayer)
 
 **Source SHA-256** `9c560e2fb2bd46ac22cb6ee604ef3790a63107bd671f81193b151ac09c7db3e6`
 
@@ -115,7 +115,7 @@ The `staging` interval `[1796221378, 1796221779)` lasted 401 seconds. The `spec`
 | Reproducible tests, runner pin, unsigned constructor, and representative scenarios | PASS |
 | NoticeClock deployment and finalized state readback | PASS for the corrected instance |
 | Finalized positive and negative verdicts, insufficient verdict, and live overlap | PASS on Hosted Studionet |
-| Published source consistency and anonymous reviewer access | PARTIAL, deployed source verified against local source. Public GitHub publication pending. |
-| Submission accuracy | PASS for the local draft. Studio-only eligibility remains unconfirmed. |
+| Published source consistency and anonymous reviewer access | PASS. Anonymous GitHub access and byte-for-byte agreement with the deployed source were verified. |
+| Submission accuracy | PASS for the published submission draft. Studio-only eligibility remains unconfirmed. |
 
 Hosted Studionet uses simulated consensus and temporary state. Builder eligibility for a Studio deployment alone and trusted production timestamp provenance remain unconfirmed. See the [reviewer guide](REVIEWER_GUIDE.md) to reproduce the readback.
