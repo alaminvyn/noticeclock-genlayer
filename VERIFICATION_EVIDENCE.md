@@ -1,6 +1,6 @@
 # NoticeClock verification evidence
 
-**Status** The corrected deployment finalized successfully. The browser lost its connection before the first demonstration write reached Studionet. Actual verdicts and runtime overlap remain unverified. Public GitHub publication requires separate approval.
+**Status** The corrected deployment finalized successfully. The first demonstration write and its one approved retry failed to reach Studionet because of a repeated browser transport error. Actual verdicts and runtime overlap remain unverified. Public GitHub publication requires separate approval.
 
 **Source SHA-256** `9c560e2fb2bd46ac22cb6ee604ef3790a63107bd671f81193b151ac09c7db3e6`
 
@@ -82,7 +82,9 @@ The corrected run's monitored thresholds are `0.11` Studio GEN per transaction a
 
 ### First demonstration write
 
-Brave reported `ERR_QUIC_PROTOCOL_ERROR.QUIC_TOO_MANY_RTOS` and `Failed to fetch` during submission. The owner's latest and pending nonce were both `14`, immediately after deployment nonce `13`. Account history showed no new write. A read-only run of the same SDK reached the signing boundary with nonce `14` and the quoted amount, then deliberately stopped. The original owner account ending in `45e6` remains selected. The remaining plan starts at the first blocker claim, subject to explicit permission to repeat the browser submission attempt and a fresh read of the clock and budget.
+Brave reported `net::ERR_QUIC_PROTOCOL_ERROR.QUIC_TOO_MANY_RTOS` on `studio.genlayer.com/api` and `TypeError: Failed to fetch` during submission. A read-only run of the same SDK reached the signing boundary with nonce `14` and the quoted amount, then deliberately stopped. Before the separately approved retry, a Brave `get_clock` read succeeded, JSON-RPC confirmed chain `61999`, the owner’s latest and pending nonce were both `14`, and account history showed no duplicate. The refreshed quote stayed at `0.000094693800002588` Studio GEN.
+
+The single retry reproduced the same QUIC and fetch errors. The latest and pending nonce remained `14` and neither account history showed a new write. Finalized readback still showed `RUNNING`, revision `0`, and zero active blockers. All further submissions stopped. The original owner account ending in `45e6` remains selected. Deposits, refunds, and net fees in the table above are unchanged by the two connection failures.
 
 ## Quality review
 
