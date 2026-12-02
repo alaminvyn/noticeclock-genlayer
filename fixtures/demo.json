@@ -1,0 +1,53 @@
+{
+  "base_deadline_offset_seconds": 3600,
+  "extension_cap": 1800,
+  "policy": "The supplier must complete acceptance testing. A pause is eligible only when a required client dependency is missing and that absence prevents acceptance testing. The supplier's scheduling, workload, and staffing problems are outside the policy. A fix must explicitly provide every item for the same dependency.",
+  "dependencies": {
+    "staging": "For test tenant NC-STAGE-12, supply the tenant ID and confirm its read-only reviewer role is active for the supplier.",
+    "spec": "Supply the signed acceptance criteria and identify the approved version NC-V2. An unsigned draft is insufficient."
+  },
+  "writes": [
+    {
+      "role": "obligated",
+      "method": "open_blocker",
+      "args": ["staging", "The client supplied test tenant NC-STAGE-12, but our read-only reviewer role is inactive. We cannot enter staging to run the required acceptance tests.", 0],
+      "expected": "APPROVE"
+    },
+    {
+      "role": "obligated",
+      "method": "open_blocker",
+      "args": ["spec", "The client delivered the signed NC-V2 criteria. Our staff took another booking, so we want more time for scheduling reasons.", 1],
+      "expected": "REJECT"
+    },
+    {
+      "role": "obligated",
+      "method": "open_blocker",
+      "args": ["spec", "I am unsure whether anything required is missing from the criteria packet. I do not know whether acceptance testing is blocked.", 1],
+      "expected": "INSUFFICIENT"
+    },
+    {
+      "role": "obligated",
+      "method": "open_blocker",
+      "args": ["spec", "The client sent only an unsigned draft of the NC-V2 acceptance criteria. We cannot validate the release against approved requirements without the signed NC-V2 criteria.", 1],
+      "expected": "APPROVE"
+    },
+    {
+      "role": "counterparty",
+      "method": "resolve_blocker",
+      "args": ["staging", "The test tenant is NC-STAGE-12. The supplier's read-only reviewer role is still inactive.", 2],
+      "expected": "REJECT"
+    },
+    {
+      "role": "counterparty",
+      "method": "resolve_blocker",
+      "args": ["staging", "The test tenant ID is NC-STAGE-12. The supplier's read-only reviewer role for that tenant is now active.", 2],
+      "expected": "APPROVE"
+    },
+    {
+      "role": "counterparty",
+      "method": "resolve_blocker",
+      "args": ["spec", "The signed acceptance criteria have been delivered. The signed version is NC-V2, which the client has approved.", 3],
+      "expected": "APPROVE"
+    }
+  ]
+}
